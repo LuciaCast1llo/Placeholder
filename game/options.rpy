@@ -180,6 +180,8 @@ init python:
 
     ## Классифицируйте файлы как None, чтобы исключить их из сборочных пакетов.
 
+    # Keep art references and project notes out of player distributions.
+    build.classify('docs/**', None)
     build.classify('**~', None)
     build.classify('**.bak', None)
     build.classify('**/.**', None)
