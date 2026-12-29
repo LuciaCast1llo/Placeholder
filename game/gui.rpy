@@ -9,7 +9,33 @@ init offset = -2
 ## Calling gui.init resets the styles to sensible default values, and sets the
 ## width and height of the game.
 init python:
-    gui.init(1920, 1080)
+    # Match the desktop at launch, keeping the 1920-wide layout on taller screens.
+    def courtyard_height():
+        from renpy.display import get_info
+        info = get_info()
+        if info.current_w <= 0 or info.current_h <= 0:
+            return 1080
+        return max(1080, min(1440, round(1920 * info.current_h / info.current_w)))
+
+    gui.init(1920, courtyard_height())
+
+    def courtyard_view(width, height):
+        # A maximized window loses a few rows to the OS title bar. Cover this
+        # small difference inside the UI margins, never stretch the viewport.
+        w, h = config.screen_width, config.screen_height
+        if width <= 0 or height <= 0:
+            return (width, height)
+        if width*h >= height*w:
+            full = (width, (width*h+w-1)//w)
+            if (full[1]-height)*w <= 48*width:
+                return full
+            return (max(1, height*w//h), height)
+        full = ((height*w+h-1)//h, height)
+        if (full[0]-width)*h <= 72*height:
+            return full
+        return (width, max(1, width*h//w))
+
+    config.adjust_view_size = courtyard_view
 
 ## Enable checks for invalid or unstable properties in screens or transforms
 define config.check_conflicting_properties = True
@@ -87,7 +113,7 @@ define gui.title_text_size = 75
 ## Main and Game Menus #########################################################
 
 ## The images used for the main and game menus.
-define gui.main_menu_background = "gui/main_menu.png"
+define gui.main_menu_background = CourtyardWeather()
 define gui.game_menu_background = "gui/game_menu.png"
 
 
@@ -341,10 +367,10 @@ define config.history_length = 250
 
 ## The height of a history screen entry, or None to make the height variable at
 ## the cost of performance.
-define gui.history_height = 210
+define gui.history_height = None
 
 ## Additional space to add between history screen entries.
-define gui.history_spacing = 0
+define gui.history_spacing = 34
 
 ## The position, width, and alignment of the label giving the name of the
 ## speaking character.

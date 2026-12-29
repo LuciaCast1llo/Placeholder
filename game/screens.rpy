@@ -96,22 +96,19 @@ style frame:
 ## https://www.renpy.org/doc/html/screen_special.html#say
 
 screen say(who, what):
-
     window:
         id "window"
-
+        style "story_window"
+        has vbox
         if who is not None:
-
             window:
                 id "namebox"
                 style "namebox"
                 text who id "who"
+        frame:
+            style "story_panel"
+            text what id "what"
 
-        text what id "what"
-
-
-    ## If there's a side image, display it above the text. Do not display on the
-    ## phone variant - there's no room.
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
@@ -120,7 +117,7 @@ screen say(who, what):
 init python:
     config.character_id_prefixes.append('namebox')
 
-style window is default
+style window is story_window
 style say_label is default
 style say_dialogue is default
 style say_thought is say_dialogue
@@ -129,37 +126,24 @@ style namebox is default
 style namebox_label is say_label
 
 
-style window:
-    xalign 0.5
-    xfill True
-    yalign gui.textbox_yalign
-    ysize gui.textbox_height
-
-    background Image("gui/textbox.png", xalign=0.5, yalign=1.0)
-
 style namebox:
-    xpos gui.name_xpos
-    xanchor gui.name_xalign
-    xsize gui.namebox_width
-    ypos gui.name_ypos
-    ysize gui.namebox_height
-
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
-    padding gui.namebox_borders.padding
+    background "#102943fa"
+    padding (34, 12, 34, 9)
+    xmaximum 1420
 
 style say_label:
-    properties gui.text_properties("name", accent=True)
-    xalign gui.name_xalign
-    yalign 0.5
+    color "#ffce95"
+    size 32
+    bold True
 
 style say_dialogue:
-    properties gui.text_properties("dialogue")
-
-    xpos gui.dialogue_xpos
-    xsize gui.dialogue_width
-    ypos gui.dialogue_ypos
-
+    color "#eff6fc"
+    size 35
+    line_spacing 7
+    xsize 1440
     adjust_spacing False
+    layout "tex"
+
 
 ## Input screen ################################################################
 ##
@@ -172,28 +156,14 @@ style say_dialogue:
 ## https://www.renpy.org/doc/html/screen_special.html#input
 
 screen input(prompt):
-    style_prefix "input"
-
     window:
-
-        vbox:
-            xanchor gui.dialogue_text_xalign
-            xpos gui.dialogue_xpos
-            xsize gui.dialogue_width
-            ypos gui.dialogue_ypos
-
-            text prompt style "input_prompt"
-            input id "input"
-
-style input_prompt is default
-
-style input_prompt:
-    xalign gui.dialogue_text_xalign
-    properties gui.text_properties("input_prompt")
-
-style input:
-    xalign gui.dialogue_text_xalign
-    xmaximum gui.dialogue_width
+        style "story_window"
+        frame:
+            style "story_panel"
+            vbox:
+                spacing 14
+                text prompt style "say_dialogue"
+                input id "input" color "#ffda98" size 35 xmaximum 1430
 
 
 ## Choice screen ###############################################################
@@ -205,29 +175,12 @@ style input:
 ## https://www.renpy.org/doc/html/screen_special.html#choice
 
 screen choice(items):
-    style_prefix "choice"
-
+    add Solid("#03132662")
     vbox:
+        align (.5, .45)
+        spacing 18
         for i in items:
-            textbutton i.caption action i.action
-
-
-style choice_vbox is vbox
-style choice_button is button
-style choice_button_text is button_text
-
-style choice_vbox:
-    xalign 0.5
-    ypos 405
-    yanchor 0.5
-
-    spacing gui.choice_spacing
-
-style choice_button is default:
-    properties gui.button_properties("choice_button")
-
-style choice_button_text is default:
-    properties gui.text_properties("choice_button")
+            textbutton i.caption action i.action style "choice_button" text_style "choice_button_text"
 
 
 ## Quick Menu screen ###########################################################
@@ -236,24 +189,26 @@ style choice_button_text is default:
 ## menus.
 
 screen quick_menu():
-
-    ## Ensure this appears on top of other screens.
     zorder 100
 
     if quick_menu:
-
-        hbox:
-            style_prefix "quick"
-            style "quick_menu"
-
-            textbutton _("Back") action Rollback()
-            textbutton _("History") action ShowMenu('history')
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Save") action ShowMenu('save')
-            textbutton _("Q.Save") action QuickSave()
-            textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
+        frame:
+            style "story_controls"
+            hbox:
+                style_prefix "quick"
+                style "quick_menu"
+                textbutton _("Back") action Rollback()
+                textbutton _("History") action ShowMenu("history")
+                use story_divider
+                textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
+                textbutton _("Auto") action Preference("auto-forward", "toggle")
+                use story_divider
+                textbutton _("Save") action ShowMenu("save")
+                textbutton _("Load") action ShowMenu("load")
+                textbutton _("Quick Save") action QuickSave()
+                textbutton _("Quick Load") action QuickLoad()
+                use story_divider
+                textbutton _("Options") action ShowMenu("preferences")
 
 
 ## This code ensures that the quick_menu screen is displayed in-game, whenever
@@ -287,60 +242,27 @@ style quick_button_text:
 ## to other menus, and to start the game.
 
 screen navigation():
-
     vbox:
-        style_prefix "navigation"
-
-        xpos gui.navigation_xpos
-        yalign 0.5
-
-        spacing gui.navigation_spacing
-
+        xpos 80
+        yalign .5
+        spacing 15
+        style_prefix "frost_nav"
         if main_menu:
-
-            textbutton _("Start") action Start()
-
+            textbutton _("New Game") action Start()
         else:
-
             textbutton _("History") action ShowMenu("history")
-
             textbutton _("Save") action ShowMenu("save")
-
-        textbutton _("Load") action ShowMenu("load")
-
-        textbutton _("Preferences") action ShowMenu("preferences")
-
-        if _in_replay:
-
-            textbutton _("End Replay") action EndReplay(confirm=True)
-
-        elif not main_menu:
-
-            textbutton _("Main Menu") action MainMenu()
-
+        textbutton _("Load Game") action ShowMenu("load")
+        textbutton _("Options") action ShowMenu("preferences")
         textbutton _("About") action ShowMenu("about")
-
-        if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
-
-            ## Help isn't necessary or relevant to mobile devices.
+        if renpy.variant("pc") or renpy.variant("web"):
             textbutton _("Help") action ShowMenu("help")
-
+        if _in_replay:
+            textbutton _("End Replay") action EndReplay(confirm=True)
+        elif not main_menu:
+            textbutton _("Main Menu") action MainMenu()
         if renpy.variant("pc"):
-
-            ## The quit button is banned on iOS and unnecessary on Android and
-            ## Web.
-            textbutton _("Quit") action Quit(confirm=not main_menu)
-
-
-style navigation_button is gui_button
-style navigation_button_text is gui_button_text
-
-style navigation_button:
-    size_group "navigation"
-    properties gui.button_properties("navigation_button")
-
-style navigation_button_text:
-    properties gui.text_properties("navigation_button")
+            textbutton _("Quit") action Quit(confirm=True)
 
 
 ## Main Menu screen ############################################################
@@ -356,54 +278,15 @@ screen main_menu():
 
     add gui.main_menu_background
 
-    ## This empty frame darkens the main menu.
-    frame:
-        style "main_menu_frame"
-
-    ## The use statement includes another screen inside this one. The actual
-    ## contents of the main menu are in the navigation screen.
-    use navigation
+    use winter_buttons
 
     if gui.show_name:
-
-        vbox:
-            style "main_menu_vbox"
-
-            text "[config.name!t]":
-                style "main_menu_title"
-
-            text "[config.version]":
-                style "main_menu_version"
-
-
-style main_menu_frame is empty
-style main_menu_vbox is vbox
-style main_menu_text is gui_text
-style main_menu_title is main_menu_text
-style main_menu_version is main_menu_text
-
-style main_menu_frame:
-    xsize 420
-    yfill True
-
-    background "gui/overlay/main_menu.png"
-
-style main_menu_vbox:
-    xalign 1.0
-    xoffset -30
-    xmaximum 1200
-    yalign 1.0
-    yoffset -30
-
-style main_menu_text:
-    properties gui.text_properties("main_menu", accent=True)
-
-style main_menu_title:
-    properties gui.text_properties("title")
-
-style main_menu_version:
-    properties gui.text_properties("version")
-
+        add "gui/title.png":
+            xysize (660, 220)
+            pos (54, 46 + (config.screen_height-1080)//3)
+            alt "[config.name!t]"
+            at winter_appear(.02)
+        text "v[config.version]" pos (112,config.screen_height-94) size 24 color "#aec5dd" outlines [(0,"#081729",2,2)]
 
 ## Game Menu screen ############################################################
 ##
@@ -416,70 +299,40 @@ style main_menu_version:
 
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
-    style_prefix "game_menu"
-
-    if main_menu:
-        add gui.main_menu_background
-    else:
-        add gui.game_menu_background
+    add gui.main_menu_background
+    add Solid("#07182d55")
+    add Solid("#021221", xysize=(680,config.screen_height)) at winter_shade
+    use navigation
+    textbutton _("Return") style "frost_nav_button" text_style "frost_nav_button_text" text_color "#ffbfad" text_hover_color "#ffda98" pos (80,config.screen_height-154) action Return()
 
     frame:
-        style "game_menu_outer_frame"
+        pos (462,(config.screen_height-952)//2)
+        xysize (1390,952)
+        background "#081d32ed"
+        padding (0,0)
+        add Solid("#91b4d1") xysize (1390,3)
+        add Solid("#edaf91") xysize (84,5)
+        text title style "frost_heading" pos (58,39)
+        add Solid("#39546d") pos (58,121) xysize (1274,2)
 
-        hbox:
-
-            ## Reserve space for the navigation section.
-            frame:
-                style "game_menu_navigation_frame"
-
-            frame:
-                style "game_menu_content_frame"
-
-                if scroll == "viewport":
-
-                    viewport:
-                        yinitial yinitial
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        vbox:
-                            spacing spacing
-
-                            transclude
-
-                elif scroll == "vpgrid":
-
-                    vpgrid:
-                        cols 1
-                        yinitial yinitial
-
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
+        fixed:
+            pos (58,152)
+            xysize (1274,754)
+            if scroll:
+                viewport:
+                    yinitial yinitial
+                    scrollbars "vertical"
+                    mousewheel True
+                    draggable True
+                    pagekeys True
+                    side_yfill True
+                    side_spacing 22
+                    style_prefix "frost"
+                    vbox:
                         spacing spacing
-
                         transclude
-
-                else:
-
-                    transclude
-
-    use navigation
-
-    textbutton _("Return"):
-        style "return_button"
-
-        action Return()
-
-    label title
+            else:
+                transclude
 
     if main_menu:
         key "game_menu" action ShowMenu("main_menu")
@@ -495,8 +348,8 @@ style game_menu_scrollbar is gui_vscrollbar
 style game_menu_label is gui_label
 style game_menu_label_text is gui_label_text
 
-style return_button is navigation_button
-style return_button_text is navigation_button_text
+style return_button is frost_nav_button
+style return_button_text is frost_nav_button_text
 
 style game_menu_outer_frame:
     bottom_padding 45
@@ -552,19 +405,16 @@ screen about():
     ## vbox child is then included inside the viewport inside the game_menu
     ## screen.
     use game_menu(_("About"), scroll="viewport"):
-
-        style_prefix "about"
-
         vbox:
-
-            label "[config.name!t]"
-            text _("Version [config.version!t]\n")
-
-            ## gui.about is usually set in options.rpy.
+            spacing 26
+            text "[config.name!t]" size 54 color "#f5e5d7"
+            text _("Version [config.version!t]") style "frost_body"
             if gui.about:
-                text "[gui.about!t]\n"
-
-            text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
+                text "[gui.about!t]" style "frost_body"
+            null height 32
+            text _("Engine") style "frost_section"
+            text "{a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only]" style "frost_body"
+            text "[renpy.license!t]" style "frost_body" size 25 color "#a8bfd5" xmaximum 1170
 
 
 style about_label is gui_label
@@ -624,33 +474,35 @@ screen file_slots(title):
 
             ## The grid of file slots.
             grid gui.file_slot_cols gui.file_slot_rows:
-                style_prefix "slot"
-
-                xalign 0.5
-                yalign 0.5
-
-                spacing gui.slot_spacing
-
+                xalign .5
+                ypos 69
+                spacing 18
                 for i in range(gui.file_slot_cols * gui.file_slot_rows):
-
                     $ slot = i + 1
-
                     button:
+                        style "frost_save"
                         action FileAction(slot)
 
                         has vbox
-
-                        add FileScreenshot(slot) xalign 0.5
-
-                        text FileTime(slot, format=_("{#file_time}%A, %B %d %Y, %H:%M"), empty=_("empty slot")):
-                            style "slot_time_text"
-
-                        text FileSaveName(slot):
-                            style "slot_name_text"
-
                         key "save_delete" action FileDelete(slot)
+                        spacing 8
+                        fixed:
+                            xysize (384,216)
+                            add Solid("#0a1a2bab")
+                            if FileLoadable(slot):
+                                add FileScreenshot(slot)
+                            else:
+                                text _("Empty") style "frost_section" color "#7794ae" align (.5,.5)
+                            frame:
+                                background "#0a192bea"
+                                padding (12,4)
+                                text ("%02d" % slot) size 22 color "#d7e8f7"
+                        hbox:
+                            spacing 8
+                            text FileTime(slot, format=_("{#file_time}%d %b %Y   %H:%M"), empty="") size 21 color "#e1edfa"
+                            text FileSaveName(slot) xmaximum 175 ymaximum 30 size 20 color "#adc7df"
 
-            ## Buttons to access other pages.
+
             vbox:
                 style_prefix "page"
 
@@ -733,81 +585,50 @@ screen preferences():
 
     tag menu
 
-    use game_menu(_("Preferences"), scroll="viewport"):
+    use game_menu(_("Options")):
+        hbox:
+            spacing 84
+            vbox:
+                xsize 595
+                spacing 32
+                text _("Display") style "frost_section"
+                hbox:
+                    spacing 14
+                    textbutton _("Window") style "ice_button" action Preference("display", "window")
+                    textbutton _("Fullscreen") style "ice_button" action Preference("display", "fullscreen")
+                null height 12
+                text _("Reading") style "frost_section"
+                use frost_meter(_("Text Speed"), "text speed")
+                use frost_meter(_("Auto-Forward Time"), "auto-forward time")
+                null height 12
+                text _("Skip") style "frost_section"
+                hbox:
+                    spacing 12
+                    textbutton _("Unseen Text") style "ice_button" action Preference("skip", "toggle")
+                    textbutton _("After Choices") style "ice_button" action Preference("after choices", "toggle")
+            vbox:
+                xsize 595
+                spacing 32
+                text _("Sound") style "frost_section"
+                if config.has_music:
+                    use frost_meter(_("Music Volume"), "music volume")
+                if config.has_sound:
+                    use frost_meter(_("Sound Volume"), "sound volume")
+                if config.has_voice:
+                    use frost_meter(_("Voice Volume"), "voice volume")
+                hbox:
+                    spacing 14
+                    textbutton _("Mute All") style "ice_button" action Preference("all mute", "toggle")
+                    textbutton _("Test Sound") style "ice_button" action Play("sound", "audio/ui_press.wav")
+                null height 12
+                text _("Motion") style "frost_section"
+                textbutton _("Transitions") style "ice_button" action Preference("transitions", "toggle")
 
-        vbox:
-
-            hbox:
-                box_wrap True
-
-                if renpy.variant("pc") or renpy.variant("web"):
-
-                    vbox:
-                        style_prefix "radio"
-                        label _("Display")
-                        textbutton _("Window") action Preference("display", "window")
-                        textbutton _("Fullscreen") action Preference("display", "fullscreen")
-
-                vbox:
-                    style_prefix "check"
-                    label _("Skip")
-                    textbutton _("Unseen Text") action Preference("skip", "toggle")
-                    textbutton _("After Choices") action Preference("after choices", "toggle")
-                    textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle"))
-
-                ## Additional vboxes of type "radio_pref" or "check_pref" can be
-                ## added here, to add additional creator-defined preferences.
-
-            null height (4 * gui.pref_spacing)
-
-            hbox:
-                style_prefix "slider"
-                box_wrap True
-
-                vbox:
-
-                    label _("Text Speed")
-
-                    bar value Preference("text speed")
-
-                    label _("Auto-Forward Time")
-
-                    bar value Preference("auto-forward time")
-
-                vbox:
-
-                    if config.has_music:
-                        label _("Music Volume")
-
-                        hbox:
-                            bar value Preference("music volume")
-
-                    if config.has_sound:
-
-                        label _("Sound Volume")
-
-                        hbox:
-                            bar value Preference("sound volume")
-
-                            if config.sample_sound:
-                                textbutton _("Test") action Play("sound", config.sample_sound)
-
-
-                    if config.has_voice:
-                        label _("Voice Volume")
-
-                        hbox:
-                            bar value Preference("voice volume")
-
-                            if config.sample_voice:
-                                textbutton _("Test") action Play("voice", config.sample_voice)
-
-                    if config.has_music or config.has_sound or config.has_voice:
-                        null height gui.pref_spacing
-
-                        textbutton _("Mute All"):
-                            action Preference("all mute", "toggle")
-                            style "mute_all_button"
+screen frost_meter(caption, pref):
+    vbox:
+        spacing 12
+        text caption style "frost_body"
+        bar value Preference(pref) style "frost_bar"
 
 
 style pref_label is gui_label
@@ -1154,27 +975,25 @@ screen confirm(message, yes_action, no_action):
 
     style_prefix "confirm"
 
-    add "gui/overlay/confirm.png"
-
+    add Solid("#03101ecc")
     frame:
-
-        vbox:
+        align (.5,.5)
+        xsize 960
+        padding (0,0)
+        background "#0e263d"
+        has vbox
+        spacing 48
+        add Solid("#edaf91") xysize (960,4)
+        text _(message) style "frost_body" size 36 textalign .5 xalign .5 xmaximum 830
+        hbox:
             xalign .5
-            yalign .5
-            spacing 45
+            spacing 30
+            textbutton _("Yes") style "ice_button" action yes_action
+            textbutton _("No") style "ice_button" action no_action
+        null height 4
 
-            label _(message):
-                style "confirm_prompt"
-                xalign 0.5
 
-            hbox:
-                xalign 0.5
-                spacing 150
 
-                textbutton _("Yes") action yes_action
-                textbutton _("No") action no_action
-
-    ## Right-click and escape answer "no".
     key "game_menu" action no_action
 
 

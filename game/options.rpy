@@ -58,11 +58,9 @@ define config.has_voice = True
 # define config.sample_voice = "sample-voice.ogg"
 
 
-## Раскомментируйте следующую строчку, чтобы настроить аудиофайл, который будет
-## проигрываться в главном меню. Этот файл продолжит проигрываться во время
-## игры, если не будет остановлен, или не начнёт проигрываться другой аудиофайл.
-
-# define config.main_menu_music = "main-menu-theme.ogg"
+## Первые 8 секунд звучат только при входе. Дальше повторяется цикл 443,1 с.
+define config.main_menu_music = "<loop 8.0>audio/menu.ogg" if renpy.loadable("audio/menu.ogg") else None
+define config.main_menu_music_fadein = 3.0
 
 
 ## Переходы ####################################################################
@@ -73,13 +71,13 @@ define config.has_voice = True
 
 ## Вход и выход в игровое меню.
 
-define config.enter_transition = dissolve
-define config.exit_transition = dissolve
+define config.enter_transition = Dissolve(.22)
+define config.exit_transition = Dissolve(.22)
 
 
 ## Переход между экранами игрового меню.
 
-define config.intra_transition = dissolve
+define config.intra_transition = Dissolve(.16)
 
 
 ## Переход, используемый после загрузки слота сохранения.
@@ -182,6 +180,7 @@ init python:
 
     # Keep art references and project notes out of player distributions.
     build.classify('docs/**', None)
+    build.classify('if_life_were_a_video_game,_this_would_be_the_new_game+_music_1.mp3', None)
     build.classify('**~', None)
     build.classify('**.bak', None)
     build.classify('**/.**', None)
