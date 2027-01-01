@@ -17,10 +17,10 @@ style frost_nav_button_text is winter_label:
     selected_hover_color "#ffda98"
     insensitive_color "#8096ac"
 style ice_button is winter_button:
-    background "#203f5b"
-    selected_background "#d3e6f4"
-    hover_background "#ffda98"
-    selected_hover_background "#ffda98"
+    background rime("#203f5b")
+    selected_background rime("#d3e6f4")
+    hover_background rime("#ffda98")
+    selected_hover_background rime("#ffda98")
     padding (24,12)
     xminimum 145
 style ice_button_text is frost_body:
@@ -48,9 +48,9 @@ style frost_vscrollbar is vscrollbar:
 style frost_save is winter_button:
     xysize (408,274)
     padding (12,12)
-    background "#17344c"
-    hover_background "#416383"
-    insensitive_background "#122d46"
+    background rime("#17344c")
+    hover_background rime("#416383")
+    insensitive_background rime("#122d46")
 
 # These styles extend the existing Ren'Py screens after their defaults load.
 init offset = 2
@@ -59,7 +59,7 @@ style page_label_text:
     size 30
 style page_button:
     background None
-    hover_background "#284967"
+    hover_background rime("#284967")
     padding (15,4)
     hover_sound "audio/ui_hover.wav"
     activate_sound "audio/ui_press.wav"
@@ -96,12 +96,12 @@ style history_name_text:
 style history_label_text:
     color "#a8c3d9"
 style notify_frame:
-    background "#0a2036ed"
+    background rime("#0a2036ed")
     padding (32,15)
 style notify_text:
     color "#dfecfa"
 style skip_frame:
-    background "#0a2036ed"
+    background rime("#0a2036ed")
     padding (32,15)
 style skip_text:
     color "#ffda98"

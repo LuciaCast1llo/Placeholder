@@ -42,7 +42,14 @@ style winter_label is text:
 
 screen winter_buttons():
     default pressed = None
-    $ entries = [(_("New Game"), Start()), (_("Load Game"), ShowMenu("load")), (_("Options"), ShowMenu("preferences")), (_("About"), ShowMenu("about"))]
+    $ entries = [
+        (_("New Game"), Start()),
+        (_("Chapter Select"), ShowMenu("chapters")),
+        (_("Load Game"), ShowMenu("load")),
+        (_("Gallery"), ShowMenu("gallery")),
+        (_("Options"), ShowMenu("preferences")),
+        (_("About"), ShowMenu("about")),
+    ]
     if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
         $ entries = entries + [(_("Help"), ShowMenu("help"))]
     if renpy.variant("pc"):
@@ -53,9 +60,9 @@ screen winter_buttons():
 
     for i, (caption, target) in enumerate(entries):
         fixed:
-            pos (110, (config.screen_height-460)//2 + i*82)
-            xysize (500, 82)
-            at winter_appear(.08 + i*.095)
+            pos (110, (config.screen_height-500)//2 + i*80)
+            xysize (630, 80)
+            at winter_appear(.08 + i*.075)
             button:
                 style "winter_button"
                 ysize 76

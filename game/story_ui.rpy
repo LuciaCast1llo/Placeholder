@@ -1,14 +1,14 @@
 # ADV dialogue, input and choices share a scalable pixel border.
 init -2 python:
     def frost_panel(fill, edge, accent):
-        return Frame(Composite((96, 48),
+        return rime(Frame(Composite((96, 48),
             (0, 0), Solid(fill, xysize=(96, 48)),
             (0, 0), Solid(edge, xysize=(96, 3)),
             (0, 0), Solid(accent, xysize=(46, 5)),
             (0, 3), Solid(edge, xysize=(2, 45)),
             (94, 3), Solid(edge, xysize=(2, 45)),
             (0, 46), Solid(edge, xysize=(96, 2))),
-            47, 10, 10, 8)
+            47, 10, 10, 8))
 
     def winter_mark(rows, color, unit=3):
         parts = []
@@ -69,7 +69,7 @@ style story_panel is empty:
     padding (104,38,96,44)
 
 style story_controls is empty:
-    background "#06182aee"
+    background rime("#06182aee")
     xalign .5
     ypos config.screen_height-100
     xysize (1640,68)
@@ -97,7 +97,7 @@ style choice_button is winter_button:
     padding (54,25)
     background frost_panel("#091f35f5", "#759cbc", "#afd3ec")
     hover_background frost_panel("#1f4059fa", "#f7c784", "#ffaf98")
-    insensitive_background "#0b2031cd"
+    insensitive_background rime("#0b2031cd")
     xalign .5
 
 style choice_button_text is frost_body:

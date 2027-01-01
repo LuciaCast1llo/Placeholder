@@ -71,13 +71,13 @@ define config.main_menu_music_fadein = 3.0
 
 ## Вход и выход в игровое меню.
 
-define config.enter_transition = Dissolve(.22)
-define config.exit_transition = Dissolve(.22)
+define config.enter_transition = Dissolve(.32)
+define config.exit_transition = Dissolve(.30)
 
 
 ## Переход между экранами игрового меню.
 
-define config.intra_transition = Dissolve(.16)
+define config.intra_transition = Dissolve(.28)
 
 
 ## Переход, используемый после загрузки слота сохранения.
@@ -87,7 +87,7 @@ define config.after_load_transition = None
 
 ## Используется при входе в главное меню после того, как игра закончится.
 
-define config.end_game_transition = None
+define config.end_game_transition = Dissolve(.45)
 
 
 ## Переменная, устанавливающая переход, когда старта игры не существует. Вместо

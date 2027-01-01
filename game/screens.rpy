@@ -1,4 +1,4 @@
-﻿################################################################################
+################################################################################
 ## Initialization
 ################################################################################
 
@@ -127,7 +127,7 @@ style namebox_label is say_label
 
 
 style namebox:
-    background "#102943fa"
+    background rime("#102943fa")
     padding (34, 12, 34, 9)
     xmaximum 1420
 
@@ -236,33 +236,6 @@ style quick_button_text:
 ## Main and Game Menu Screens
 ################################################################################
 
-## Navigation screen ###########################################################
-##
-## This screen is included in the main and game menus, and provides navigation
-## to other menus, and to start the game.
-
-screen navigation():
-    vbox:
-        xpos 80
-        yalign .5
-        spacing 15
-        style_prefix "frost_nav"
-        if main_menu:
-            textbutton _("New Game") action Start()
-        else:
-            textbutton _("History") action ShowMenu("history")
-            textbutton _("Save") action ShowMenu("save")
-        textbutton _("Load Game") action ShowMenu("load")
-        textbutton _("Options") action ShowMenu("preferences")
-        textbutton _("About") action ShowMenu("about")
-        if renpy.variant("pc") or renpy.variant("web"):
-            textbutton _("Help") action ShowMenu("help")
-        if _in_replay:
-            textbutton _("End Replay") action EndReplay(confirm=True)
-        elif not main_menu:
-            textbutton _("Main Menu") action MainMenu()
-        if renpy.variant("pc"):
-            textbutton _("Quit") action Quit(confirm=True)
 
 
 ## Main Menu screen ############################################################
@@ -288,106 +261,28 @@ screen main_menu():
             at winter_appear(.02)
         text "v[config.version]" pos (112,config.screen_height-94) size 24 color "#aec5dd" outlines [(0,"#081729",2,2)]
 
-## Game Menu screen ############################################################
-##
-## This lays out the basic common structure of a game menu screen. It's called
-## with the screen title, and displays the background, title, and navigation.
-##
-## The scroll parameter can be None, or one of "viewport" or "vpgrid".
-## This screen is intended to be used with one or more children, which are
-## transcluded (placed) inside it.
-
+# Fallback for Ren'Py extensions that use the standard game_menu wrapper.
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
-
-    add gui.main_menu_background
-    add Solid("#07182d55")
-    add Solid("#021221", xysize=(680,config.screen_height)) at winter_shade
-    use navigation
-    textbutton _("Return") style "frost_nav_button" text_style "frost_nav_button_text" text_color "#ffbfad" text_hover_color "#ffda98" pos (80,config.screen_height-154) action Return()
-
+    use winter_page(title)
     frame:
-        pos (462,(config.screen_height-952)//2)
-        xysize (1390,952)
-        background "#081d32ed"
-        padding (0,0)
-        add Solid("#91b4d1") xysize (1390,3)
-        add Solid("#edaf91") xysize (84,5)
-        text title style "frost_heading" pos (58,39)
-        add Solid("#39546d") pos (58,121) xysize (1274,2)
-
-        fixed:
-            pos (58,152)
-            xysize (1274,754)
-            if scroll:
-                viewport:
-                    yinitial yinitial
-                    scrollbars "vertical"
-                    mousewheel True
-                    draggable True
-                    pagekeys True
-                    side_yfill True
-                    side_spacing 22
-                    style_prefix "frost"
-                    vbox:
-                        spacing spacing
-                        transclude
-            else:
-                transclude
-
-    if main_menu:
-        key "game_menu" action ShowMenu("main_menu")
-
-
-style game_menu_outer_frame is empty
-style game_menu_navigation_frame is empty
-style game_menu_content_frame is empty
-style game_menu_viewport is gui_viewport
-style game_menu_side is gui_side
-style game_menu_scrollbar is gui_vscrollbar
-
-style game_menu_label is gui_label
-style game_menu_label_text is gui_label_text
-
-style return_button is frost_nav_button
-style return_button_text is frost_nav_button_text
-
-style game_menu_outer_frame:
-    bottom_padding 45
-    top_padding 180
-
-    background "gui/overlay/game_menu.png"
-
-style game_menu_navigation_frame:
-    xsize 420
-    yfill True
-
-style game_menu_content_frame:
-    left_margin 60
-    right_margin 30
-    top_margin 15
-
-style game_menu_viewport:
-    xsize 1380
-
-style game_menu_vscrollbar:
-    unscrollable gui.unscrollable
-
-style game_menu_side:
-    spacing 15
-
-style game_menu_label:
-    xpos 75
-    ysize 180
-
-style game_menu_label_text:
-    size 75
-    color gui.accent_color
-    yalign 0.5
-
-style return_button:
-    xpos gui.navigation_xpos
-    yalign 1.0
-    yoffset -45
+        align (.5,.5)
+        xysize (1390,778)
+        yoffset 34
+        background rime("#081d32ed")
+        padding (44,32)
+        if scroll:
+            viewport:
+                yinitial yinitial
+                mousewheel True
+                draggable True
+                pagekeys True
+                scrollbars "vertical"
+                style_prefix "frost"
+                vbox:
+                    spacing spacing
+                    transclude
+        else:
+            transclude
 
 
 ## About screen ################################################################
@@ -398,23 +293,32 @@ style return_button:
 ## example of how to make a custom screen.
 
 screen about():
-
     tag menu
-
-    ## This use statement includes the game_menu screen inside this one. The
-    ## vbox child is then included inside the viewport inside the game_menu
-    ## screen.
-    use game_menu(_("About"), scroll="viewport"):
-        vbox:
-            spacing 26
-            text "[config.name!t]" size 54 color "#f5e5d7"
-            text _("Version [config.version!t]") style "frost_body"
-            if gui.about:
-                text "[gui.about!t]" style "frost_body"
-            null height 32
-            text _("Engine") style "frost_section"
-            text "{a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only]" style "frost_body"
-            text "[renpy.license!t]" style "frost_body" size 25 color "#a8bfd5" xmaximum 1170
+    use winter_page(None, "#05152977", "gallery/scarf.png")
+    add Solid("#021221", xysize=(1480,config.screen_height)) at winter_shade
+    vbox:
+        xpos 110
+        yalign .48
+        spacing 32
+        at page_slide
+        add "gui/title.png" xysize (810,270)
+        text _("Version [config.version!t]") style "page_hint" xpos 28
+        frame:
+            background rime("#06182be6")
+            padding (36,32)
+            xysize (840,364)
+            viewport:
+                scrollbars "vertical"
+                style_prefix "frost"
+                mousewheel True
+                draggable True
+                vbox:
+                    spacing 20
+                    text _("About") style "frost_section"
+                    if gui.about:
+                        text "[gui.about!t]" style "frost_body"
+                    text "Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only]" style "frost_body"
+                    text "[renpy.license!t]" style "album_note" xmaximum 730
 
 
 style about_label is gui_label
@@ -452,7 +356,15 @@ screen file_slots(title):
 
     default page_name_value = FilePageNameInputValue(pattern=_("Page {}"), auto=_("Automatic saves"), quick=_("Quick saves"))
 
-    use game_menu(title):
+    $ writing = CurrentScreenName() == "save"
+    use winter_page(title, "#05142588", "gallery/dusk.png" if writing else "gallery/night.png")
+    frame:
+        align (.5,.5)
+        yoffset 32
+        xysize (1390,790)
+        padding (44,18)
+        background rime("#0d263be6" if writing else "#0a192ee6")
+        add Solid("#ffbe94" if writing else "#91bdd9") xysize (1302,3) yoffset -18
 
         fixed:
 
@@ -463,6 +375,9 @@ screen file_slots(title):
             ## The page name, which can be edited by clicking on a button.
             button:
                 style "page_label"
+                hover_sound "audio/ui_hover.wav"
+                activate_sound "audio/ui_press.wav"
+                at page_in(.02)
 
                 key_events True
                 xalign 0.5
@@ -475,12 +390,13 @@ screen file_slots(title):
             ## The grid of file slots.
             grid gui.file_slot_cols gui.file_slot_rows:
                 xalign .5
-                ypos 69
+                ypos 62
                 spacing 18
                 for i in range(gui.file_slot_cols * gui.file_slot_rows):
                     $ slot = i + 1
                     button:
                         style "frost_save"
+                        at print_arrive(.04 + i*.045)
                         action FileAction(slot)
 
                         has vbox
@@ -488,13 +404,13 @@ screen file_slots(title):
                         spacing 8
                         fixed:
                             xysize (384,216)
-                            add Solid("#0a1a2bab")
+                            add rime("#0a1a2bab")
                             if FileLoadable(slot):
                                 add FileScreenshot(slot)
                             else:
                                 text _("Empty") style "frost_section" color "#7794ae" align (.5,.5)
                             frame:
-                                background "#0a192bea"
+                                background rime("#0a192bea")
                                 padding (12,4)
                                 text ("%02d" % slot) size 22 color "#d7e8f7"
                         hbox:
@@ -505,6 +421,7 @@ screen file_slots(title):
 
             vbox:
                 style_prefix "page"
+                at page_in(.15)
 
                 xalign 0.5
                 yalign 1.0
@@ -585,11 +502,25 @@ screen preferences():
 
     tag menu
 
-    use game_menu(_("Options")):
+    use winter_page(_("Options"), "#04142577")
+    fixed:
+        xysize (1432,786)
+        align (.5,.5)
+        yoffset 32
+        for column in range(2):
+            frame:
+                pos (column*740,0)
+                xysize (692,786)
+                background rime("#0b243bf0" if column==0 else "#0a1a30ef")
+                padding (0,0)
+                at page_in(.05+column*.08)
+                add Solid("#9bcbe7" if column==0 else "#efaf8b") xysize (692,4)
         hbox:
-            spacing 84
+            pos (48,44)
+            spacing 145
             vbox:
                 xsize 595
+                at page_in(.05)
                 spacing 32
                 text _("Display") style "frost_section"
                 hbox:
@@ -608,6 +539,7 @@ screen preferences():
                     textbutton _("After Choices") style "ice_button" action Preference("after choices", "toggle")
             vbox:
                 xsize 595
+                at page_in(.13)
                 spacing 32
                 text _("Sound") style "frost_section"
                 if config.has_music:
@@ -717,35 +649,35 @@ screen history():
     ## Avoid predicting this screen, as it can be very large.
     predict False
 
-    use game_menu(_("History"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
-
-        style_prefix "history"
-
-        for h in _history_list:
-
-            window:
-
-                ## This lays things out properly if history_height is None.
-                has fixed:
-                    yfit True
-
-                if h.who:
-
-                    label h.who:
-                        style "history_name"
-                        substitute False
-
-                        ## Take the color of the who text from the Character, if
-                        ## set.
-                        if "color" in h.who_args:
-                            text_color h.who_args["color"]
-
-                $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
-                text what:
-                    substitute False
-
-        if not _history_list:
-            label _("The dialogue history is empty.")
+    use winter_page(_("History"), "#06162982")
+    frame:
+        align (.5,.5)
+        yoffset 35
+        xysize (1350, config.screen_height-310)
+        padding (52,32)
+        background rime("#06182be6")
+        at page_in(.06)
+        viewport:
+            scrollbars "vertical"
+            style_prefix "frost"
+            yinitial 1.0
+            mousewheel True
+            draggable True
+            pagekeys True
+            vbox:
+                spacing 24
+                for h in _history_list:
+                    hbox:
+                        spacing 24
+                        add story_snow ypos 4
+                        vbox:
+                            spacing 10
+                            if h.who:
+                                text h.who substitute False size 26 color h.who_args.get("color","#ffca98")
+                            text renpy.filter_text_tags(h.what, allow=gui.history_allow_tags) substitute False style "frost_body" xmaximum 1110
+                    add Solid("#32506b") xysize (1180,1)
+                if not _history_list:
+                    text _("The dialogue history is empty.") style "page_hint"
 
 
 ## This determines what tags are allowed to be displayed on the history screen.
@@ -804,27 +736,41 @@ screen help():
 
     default device = "keyboard"
 
-    use game_menu(_("Help"), scroll="viewport"):
-
-        style_prefix "help"
-
+    use winter_page(_("Help"), "#06182d99", "gallery/postcard.png")
+    hbox:
+        align (.5,.5)
+        yoffset 38
+        spacing 32
         vbox:
-            spacing 23
-
-            hbox:
-
-                textbutton _("Keyboard") action SetScreenVariable("device", "keyboard")
-                textbutton _("Mouse") action SetScreenVariable("device", "mouse")
-
-                if GamepadExists():
-                    textbutton _("Gamepad") action SetScreenVariable("device", "gamepad")
-
-            if device == "keyboard":
-                use keyboard_help
-            elif device == "mouse":
-                use mouse_help
-            elif device == "gamepad":
-                use gamepad_help
+            spacing 16
+            at page_slide
+            for key, caption in (("keyboard", _("Keyboard")), ("mouse", _("Mouse")), ("gamepad", _("Gamepad"))):
+                if key != "gamepad" or GamepadExists():
+                    textbutton caption:
+                        style "ice_button"
+                        xsize 300
+                        selected device == key
+                        action [SetScreenVariable("device",key), With(Dissolve(.18))]
+        frame:
+            xysize (1290,config.screen_height-312)
+            background rime("#071b2ff2")
+            padding (34,38)
+            at page_in(.06)
+            viewport:
+                scrollbars "vertical"
+                style_prefix "frost"
+                mousewheel True
+                draggable True
+                pagekeys True
+                vbox:
+                    style_prefix "help"
+                    spacing 21
+                    if device == "keyboard":
+                        use keyboard_help
+                    elif device == "mouse":
+                        use mouse_help
+                    else:
+                        use gamepad_help
 
 
 screen keyboard_help():
@@ -976,11 +922,11 @@ screen confirm(message, yes_action, no_action):
     style_prefix "confirm"
 
     add Solid("#03101ecc")
-    frame:
+    frame at card_pop:
         align (.5,.5)
         xsize 960
         padding (0,0)
-        background "#0e263d"
+        background rime("#0e263d")
         has vbox
         spacing 48
         add Solid("#edaf91") xysize (960,4)
